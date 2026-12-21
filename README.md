@@ -716,6 +716,17 @@ This project is open-source software licensed under the **MIT License**.
 
 See the `LICENSE` file for more information.
 
+## Custom Discord Application Appearance
+
+When creating your own Discord Application and entering its Application ID in the corresponding field in `Program.cs`, you can customize the appearance of the Discord Rich Presence.
+
+You can change:
+- **Application Name:** Change the name of your Discord Application in the Discord Developer Portal.
+- **Application Icon:** Upload a custom icon for your application in the Developer Portal.
+
+**Note:** The default application name is `TORTTRACK`. If you decide to keep it, no changes to the name are necessary.
+
+TORTTRACK will use the name and icon associated with your configured Discord Application ID. This allows you to personalize how your activity appears on your Discord profile.
 ---
 
 <div align="center">
