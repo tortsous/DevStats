@@ -128,58 +128,10 @@ To display icons properly in Discord, upload square images (`512x512` or `1024x1
 - [.NET 10.0 SDK](https://microsoft.com) (specifically `10.0.405` or compatible feature band)
 - Discord Desktop Client running on your PC
 
-### Setup & Compilation
-
-1. **Create a Discord Application:**
-   - Go to the [Discord Developer Portal](https://discord.com) and click **New Application**.
-   - Copy your **Application ID** from the *General Information* tab.
-   - *(Optional)* Go to **Rich Presence → Art Assets** and upload icons matching the `imageKey` names from the tables above.
-
-2. **Configure `Program.cs`:**
-   - Open `Devstats/Program.cs` and paste your Application ID:
-     ```csharp
-     private const string ApplicationId = "YOUR DDP APPLICATION ID";
-     ```
-   - *(Optional)* Customize the profile button label and URL inside `Program.cs`:
-     ```csharp
-     Buttons = new DiscordRPC.Button[]
-     {
-         new DiscordRPC.Button
-         {
-             Label = "MY ACHIEVEMENTS",
-             Url = "https://github.com"
-         }
-     }
-     ```
-
-3. **Build a Standalone Single-File `.exe`:**
-   Run the following PowerShell command from the repository root (`Devstats`):
-   ```powershell
-   '{"sdk":{"version":"10.0.405"}}' | Set-Content -Path ".\global.json" -Encoding UTF8; dotnet publish ".\Devstats\TORTTRACK-Public.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o ".\TORTTRACK-Public"
-   ```
-
-4. **Launch:**
-   Run `TORTTRACK.exe` from the `.\TORTTRACK-Public` folder (or create a desktop shortcut).
-
----
-
-## Controls & Built-in Updater
-
-While `TORTTRACK.exe` is running in the console:
-- Press **`ESC`** — Gracefully clears your Discord Rich Presence and exits the program.
-- Press **`U`** — Triggers the built-in `TerminalUpdater`.
-
-## How to Build & Run
-
-### Prerequisites
-- Windows 10 / 11 (x64)
-- [.NET 10.0 SDK](https://microsoft.com) (specifically `10.0.405` or compatible feature band)
-- Discord Desktop Client running on your PC
-
 ### Setup & First Compilation
 
 1. **Extract Source Files:**
-   - Download the repository and extract `original master codes.zip` into a `Devstats` subfolder in the repository root so the structure looks like this:
+   - Download the repository and extract **`original master codes.zip`** into a `Devstats` subfolder in the repository root so the structure looks like this:
      ```text
      Devstats/
      ├── Devstats.slnx
@@ -218,13 +170,13 @@ While `TORTTRACK.exe` is running in the console:
    ```
 
 5. **Launch:**
-   Run `TORTTRACK.exe` from the `.\TORTTRACK-Public` folder (or create a desktop shortcut).
+   Run `TORTTRACK-Public.exe` (or `TORTTRACK.exe`) from the `.\TORTTRACK-Public` folder (or create a desktop shortcut).
 
 ---
 
 ## Controls & Updating Directly from Source
 
-While `TORTTRACK.exe` is running in the console:
+While the program is running in the console:
 - Press **`ESC`** — Gracefully clears your Discord Rich Presence and exits the program.
 - Press **`U`** — Triggers the built-in `TerminalUpdater`.
 
@@ -232,23 +184,3 @@ While `TORTTRACK.exe` is running in the console:
 Windows prevents a running `.exe` from overwriting itself directly. TORTTRACK solves this automatically using a self-deleting batch script:
 
 1. Edit `Devstats/Program.cs` (e.g., update `AppVersion`, add new apps to `ApplicationRegistry`, or change your button URL).
-2. Compile the new build into a `new` subfolder (`.\TORTTRACK-Public\new` or `C:\TORTTRACK\new`):
-   ```powershell
-   dotnet publish ".\Devstats\TORTTRACK-Public.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o ".\TORTTRACK-Public\new"
-   ```
-3. Press **`U`** inside the running `TORTTRACK.exe` window (or run `.\TORTTRACK-Public\TORTTRACK.exe update` from a terminal).
-4. TORTTRACK will automatically detect the newest `.exe`, close itself, overwrite the old binary, and relaunch the updated version.
-
-### Method 2: Direct Overwrite Build (When Closed)
-If `TORTTRACK.exe` is currently closed, you can recompile the source code directly over your existing executable in a single command:
-
-```powershell
-dotnet publish ".\Devstats\TORTTRACK-Public.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o ".\TORTTRACK-Public"
-```
-
----
-
-## License
-
-This project is open-source and licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.  
-Original author: **[tortsous](https://github.com)**.
