@@ -20,36 +20,94 @@
 
 # Overview
 
-**TORTTRACK-Public** is a lightweight, standalone C# application for Windows that automatically detects your active development, game development, 3D modeling, graphic design, video editing, and audio production software.
+**TORTTRACK-Public** is a lightweight, standalone Windows application written in C# that automatically detects the development and creative software currently occupying the foreground and synchronizes its activity with your Discord profile using Discord Rich Presence.
 
-It synchronizes your current workflow with your Discord profile through **Discord Rich Presence**, displaying:
+It supports a predefined collection of 42 applications across six professional categories:
 
-- The application you are currently using.
-- The detected project, workspace, or active file.
-- Your current session duration.
-- The corresponding application icon.
-- Your application category.
+- Software Development & Programming
+- Game Development
+- 3D Design & Modeling
+- Graphic & UI Design
+- Video Editing & Visual Effects
+- Audio Production & Music
 
-TORTTRACK is designed for developers, programmers, game creators, designers, 3D artists, video editors, and music producers.
+TORTTRACK identifies the active application through Windows process information and retrieves available project or file information from its window title.
 
-Whether you're writing code, developing a game, creating 3D models, editing videos, or producing music, TORTTRACK keeps your Discord activity synchronized with your work.
+Visual Studio additionally has dedicated integration through the COM/OLE interface and EnvDTE.
+
+The detected information is displayed on Discord, allowing others to see what application you are currently working in and which project or file is associated with your activity.
+
+TORTTRACK does not require you to manually switch your Discord status whenever you change applications.
 
 ---
 
-# Features
+# Core Features
 
 | Feature | Description |
 |:---|:---|
-| Real-Time Tracking | Monitors the active foreground window every second. |
-| Process Recognition | Identifies applications through their Windows process names. |
-| Project Detection | Extracts project, workspace, and file names from window titles. |
-| Visual Studio Integration | Uses COM/OLE and EnvDTE for direct project and solution detection. |
-| Automatic Categorization | Classifies applications into six professional categories. |
-| Discord Rich Presence | Displays your current activity directly on your Discord profile. |
-| Application Art Assets | Supports individual Discord icons through LargeImageKey. |
-| Session Timer | Tracks elapsed time since the Discord connection starts. |
-| Built-in Updater | Includes TerminalUpdater with keyboard and command-line activation. |
-| Portable Executable | Supports standalone single-file publishing without an external .NET Runtime. |
+| Automatic Application Detection | Recognizes supported applications through Windows process names. |
+| Foreground Monitoring | Monitors the application currently occupying the foreground. |
+| Project Detection | Extracts available project and file names from window titles. |
+| Visual Studio Integration | Uses COM/OLE and EnvDTE for dedicated project and solution detection. |
+| Application Categorization | Organizes supported applications into six categories. |
+| Discord Rich Presence | Automatically synchronizes detected activity with Discord. |
+| Custom Application Identity | Uses the Discord Application configured through the Developer Portal. |
+| Application Art Assets | Displays application-specific Discord images through LargeImageKey. |
+| Session Timer | Displays elapsed time since the Discord session started. |
+| Custom Discord Buttons | Supports configurable Rich Presence profile buttons. |
+| Built-in Terminal Updater | Replaces the running executable with a newer executable. |
+| Portable Deployment | Supports self-contained, single-file Windows executable publishing. |
+
+---
+
+# How It Works
+
+TORTTRACK uses a straightforward detection and synchronization pipeline.
+
+```text
+             WINDOWS ENVIRONMENT
+                     |
+                     v
+          FOREGROUND WINDOW DETECTION
+                     |
+                     v
+            WINDOWS PROCESS LOOKUP
+                     |
+                     v
+           APPLICATION REGISTRY
+                     |
+                     v
+             PROJECT DETECTION
+                     |
+          +----------+----------+
+          |                     |
+          v                     v
+     VISUAL STUDIO          OTHER APPS
+       COM / DTE           WINDOW TITLE
+          |                     |
+          +----------+----------+
+                     |
+                     v
+             ACTIVITY BUILDER
+                     |
+                     v
+            DISCORD RICH PRESENCE
+                     |
+                     v
+               DISCORD PROFILE
+```
+
+### Detection Cycle
+
+1. TORTTRACK retrieves the currently active foreground window.
+2. It identifies the Windows process associated with that window.
+3. The process name is compared against the predefined application registry.
+4. If a supported application is found, its window title is retrieved.
+5. ProjectDetector attempts to extract available project or file information.
+6. The detected application, category, project, and image key are used to construct Discord Rich Presence.
+7. The monitoring cycle repeats approximately every second.
+
+If no supported application is detected, the existing Rich Presence is cleared.
 
 ---
 
@@ -57,46 +115,52 @@ Whether you're writing code, developing a game, creating 3D models, editing vide
 
 TORTTRACK currently includes **42 predefined application entries across 6 categories**.
 
-Each application has an associated process name, Discord asset key, and detection method.
+Each entry contains:
 
-## 1. Development & Programming
+- Application display name.
+- Windows process name.
+- Application category.
+- Discord Rich Presence image key.
+
+Application recognition and project detection are separate operations.
+
+The process name identifies the application, while the window title provides information used for project identification.
+
+## 1. Software Development & Programming
 
 **21 applications**
 
-| Application | Process Name | Discord Asset Key | Detection |
-|:---|:---|:---|:---|
-| Visual Studio | `devenv` | `visualstudio` | Direct COM API |
-| Visual Studio Code | `Code` | `vscode` | Window Title |
-| VS Code Insiders | `Code - Insiders` | `vscode` | Window Title |
-| JetBrains Rider | `rider64` | `rider` | Window Title |
-| IntelliJ IDEA | `idea64` | `intellij` | Window Title |
-| PyCharm | `pycharm64` | `pycharm` | Window Title |
-| WebStorm | `webstorm64` | `webstorm` | Window Title |
-| PhpStorm | `phpstorm64` | `phpstorm` | Window Title |
-| CLion | `clion64` | `clion` | Window Title |
-| GoLand | `goland64` | `goland` | Window Title |
-| RubyMine | `rubymine64` | `rubymine` | Window Title |
-| DataGrip | `datagrip64` | `datagrip` | Window Title |
-| Android Studio | `studio64` | `androidstudio` | Window Title |
-| Eclipse | `eclipse` | `eclipse` | Window Title |
-| NetBeans | `netbeans` | `netbeans` | Window Title |
-| Zed | `zed` | `zed` | Window Title |
-| Sublime Text | `sublime_text` | `sublime` | Window Title |
-| Notepad++ | `notepad++` | `notepad` | Window Title |
-| Cursor | `Cursor` | `cursor` | Window Title |
-| Windsurf | `Windsurf` | `windsurf` | Window Title |
-| VSCodium | `VSCodium` | `vscodium` | Window Title |
+| Application | Process Name | Discord Asset Key |
+|:---|:---|:---|
+| Visual Studio | `devenv` | `visualstudio` |
+| Visual Studio Code | `Code` | `vscode` |
+| VS Code Insiders | `Code - Insiders` | `vscode` |
+| JetBrains Rider | `rider64` | `rider` |
+| IntelliJ IDEA | `idea64` | `intellij` |
+| PyCharm | `pycharm64` | `pycharm` |
+| WebStorm | `webstorm64` | `webstorm` |
+| PhpStorm | `phpstorm64` | `phpstorm` |
+| CLion | `clion64` | `clion` |
+| GoLand | `goland64` | `goland` |
+| RubyMine | `rubymine64` | `rubymine` |
+| DataGrip | `datagrip64` | `datagrip` |
+| Android Studio | `studio64` | `androidstudio` |
+| Eclipse | `eclipse` | `eclipse` |
+| NetBeans | `netbeans` | `netbeans` |
+| Zed | `zed` | `zed` |
+| Sublime Text | `sublime_text` | `sublime` |
+| Notepad++ | `notepad++` | `notepad` |
+| Cursor | `Cursor` | `cursor` |
+| Windsurf | `Windsurf` | `windsurf` |
+| VSCodium | `VSCodium` | `vscodium` |
 
-### Supported Development Projects
+### Supported Development Workflows
 
-TORTTRACK can identify project or file names associated with development work in these environments.
-
-Examples of development technologies and project types include:
+TORTTRACK can display activity associated with projects involving:
 
 - C#
 - .NET
-- C
-- C++
+- C and C++
 - Java
 - Kotlin
 - Python
@@ -106,32 +170,33 @@ Examples of development technologies and project types include:
 - Ruby
 - Go
 - Rust
-- HTML
-- CSS
+- HTML and CSS
 - SQL
-- Web Development
-- Desktop Applications
-- Mobile Applications
 - Backend Development
 - Frontend Development
+- Web Applications
+- Desktop Applications
+- Mobile Applications
 
-**Important:** TORTTRACK does not inspect source code to determine the programming language. These technologies are examples of projects that can be worked on in supported editors and IDEs.
+**Important:** These are examples of development technologies supported by the listed environments. TORTTRACK does not inspect source code or automatically identify the programming language.
 
 ### Visual Studio Integration
 
-Visual Studio has dedicated project detection through the `EnvDTE` COM API.
+Visual Studio is handled separately through the `EnvDTE` COM API.
 
-TORTTRACK attempts to retrieve:
+The application attempts to retrieve:
 
-1. The active Visual Studio project.
-2. The currently opened solution.
-3. The solution filename as a fallback.
+1. The currently active Visual Studio project.
+2. The opened solution name as a fallback.
+3. An `Unknown Project` fallback when project information cannot be retrieved.
 
-This provides more accurate project identification than relying exclusively on window titles.
+Configured COM identifier:
 
-The configured Visual Studio COM identifier is:
+```text
+VisualStudio.DTE.18.0
+```
 
-`VisualStudio.DTE.18.0`
+This integration allows TORTTRACK to obtain project information directly from Visual Studio instead of relying exclusively on its window title.
 
 ---
 
@@ -139,55 +204,59 @@ The configured Visual Studio COM identifier is:
 
 **5 applications**
 
-| Application | Process Name | Discord Asset Key | Detection |
-|:---|:---|:---|:---|
-| Roblox Studio | `RobloxStudioBeta` | `roblox` | Window Title |
-| Unity | `Unity` | `unity` | Window Title |
-| Unreal Engine | `UnrealEditor` | `unreal` | Window Title |
-| Godot | `Godot` | `godot` | Window Title |
-| GameMaker | `GameMaker` | `gamemaker` | Window Title / Process |
+| Application | Process Name | Discord Asset Key |
+|:---|:---|:---|
+| Roblox Studio | `RobloxStudioBeta` | `roblox` |
+| Unity | `Unity` | `unity` |
+| Unreal Engine | `UnrealEditor` | `unreal` |
+| Godot | `Godot` | `godot` |
+| GameMaker | `GameMaker` | `gamemaker` |
 
-### Supported Game Development Projects
+### Supported Game Development Workflows
 
 **Roblox Studio**
+
 - Roblox Experiences.
 - Multiplayer Games.
+- Luau Scripting.
 - Game Maps.
-- Luau Scripts.
 - Weapon Systems.
-- Game UI.
 - Character Systems.
 - Gameplay Mechanics.
+- User Interfaces.
 
 **Unity**
-- 2D Games.
-- 3D Games.
+
+- 2D and 3D Games.
 - Mobile Games.
 - VR / AR Projects.
 - Simulators.
 - Game Prototypes.
 
 **Unreal Engine**
+
 - Unreal Engine Projects.
-- C++ Game Development.
+- C++ Development.
 - Blueprint Projects.
 - 3D Games.
 - Architectural Visualization.
 
 **Godot**
+
 - 2D Projects.
 - 3D Projects.
-- GDScript Projects.
+- GDScript.
 - C# Projects.
 
 **GameMaker**
+
 - 2D Games.
 - GML Projects.
 - Game Prototypes.
 
-TORTTRACK identifies the game development application and extracts available project or scene information from its window title.
+Project identification depends on the information exposed by the application's window title.
 
-It does not directly inspect game engine internals or game source files.
+TORTTRACK does not directly inspect game engine internals, scenes, scripts, or project files.
 
 ---
 
@@ -195,15 +264,15 @@ It does not directly inspect game engine internals or game source files.
 
 **5 applications**
 
-| Application | Process Name | Discord Asset Key | Detection |
-|:---|:---|:---|:---|
-| Blender | `blender` | `blender` | Window Title |
-| Autodesk Maya | `maya` | `maya` | Window Title |
-| 3ds Max | `3dsmax` | `3dsmax` | Window Title |
-| Cinema 4D | `Cinema 4D` | `cinema4d` | Window Title |
-| ZBrush | `ZBrush` | `zbrush` | Window Title |
+| Application | Process Name | Discord Asset Key |
+|:---|:---|:---|
+| Blender | `blender` | `blender` |
+| Autodesk Maya | `maya` | `maya` |
+| 3ds Max | `3dsmax` | `3dsmax` |
+| Cinema 4D | `Cinema 4D` | `cinema4d` |
+| ZBrush | `ZBrush` | `zbrush` |
 
-### Supported 3D Workflows
+### Supported Workflows
 
 - 3D Modeling.
 - Low Poly Modeling.
@@ -219,20 +288,20 @@ It does not directly inspect game engine internals or game source files.
 - Game Asset Creation.
 - Architectural Visualization.
 
-Example:
+Example window title:
 
 ```text
 Character.blend - Blender
 ```
 
-Discord activity:
+Possible Discord activity:
 
 ```text
 Developing in Blender
-Working on: Character.blend
+Working on: Character
 ```
 
-The actual project name depends on the information exposed by the application's window title.
+The actual extracted name depends on the window title format and the available parsing rules.
 
 ---
 
@@ -240,13 +309,13 @@ The actual project name depends on the information exposed by the application's 
 
 **3 applications**
 
-| Application | Process Name | Discord Asset Key | Detection |
-|:---|:---|:---|:---|
-| Adobe Photoshop | `Photoshop` | `photoshop` | Window Title |
-| Adobe Illustrator | `Illustrator` | `illustrator` | Window Title |
-| Figma | `Figma` | `figma` | Window Title |
+| Application | Process Name | Discord Asset Key |
+|:---|:---|:---|
+| Adobe Photoshop | `Photoshop` | `photoshop` |
+| Adobe Illustrator | `Illustrator` | `illustrator` |
+| Figma | `Figma` | `figma` |
 
-### Supported Design Workflows
+### Supported Workflows
 
 - UI/UX Design.
 - Web Design.
@@ -267,9 +336,10 @@ Example:
 MainMenu.psd - Photoshop
 ```
 
-Discord activity:
+Possible activity:
 
 ```text
+Developing in Photoshop
 Working on: MainMenu
 ```
 
@@ -279,13 +349,13 @@ Working on: MainMenu
 
 **3 applications**
 
-| Application | Process Name | Discord Asset Key | Detection |
-|:---|:---|:---|:---|
-| Adobe Premiere Pro | `Adobe Premiere Pro` | `premiere` | Window Title |
-| Adobe After Effects | `AfterFX` | `aftereffects` | Window Title |
-| DaVinci Resolve | `Resolve` | `davinci` | Window Title |
+| Application | Process Name | Discord Asset Key |
+|:---|:---|:---|
+| Adobe Premiere Pro | `Adobe Premiere Pro` | `premiere` |
+| Adobe After Effects | `AfterFX` | `aftereffects` |
+| DaVinci Resolve | `Resolve` | `davinci` |
 
-### Supported Video Workflows
+### Supported Workflows
 
 - Video Editing.
 - Motion Graphics.
@@ -296,7 +366,7 @@ Working on: MainMenu
 - Cinematic Editing.
 - Intro Creation.
 - Text Animation.
-- YouTube Content Creation.
+- Content Creation.
 - Advertising Videos.
 - Promotional Videos.
 
@@ -306,7 +376,7 @@ Example:
 Trailer.aep - After Effects
 ```
 
-Discord activity:
+Possible activity:
 
 ```text
 Developing in After Effects
@@ -319,15 +389,15 @@ Working on: Trailer
 
 **5 applications**
 
-| Application | Process Name | Discord Asset Key | Detection |
-|:---|:---|:---|:---|
-| FL Studio | `FL64` | `flstudio` | Window Title |
-| Ableton Live | `Ableton Live` | `ableton` | Window Title / Process |
-| REAPER | `reaper` | `reaper` | Window Title |
-| Cubase | `Cubase` | `cubase` | Window Title |
-| Audacity | `audacity` | `audacity` | Window Title |
+| Application | Process Name | Discord Asset Key |
+|:---|:---|:---|
+| FL Studio | `FL64` | `flstudio` |
+| Ableton Live | `Ableton Live` | `ableton` |
+| REAPER | `reaper` | `reaper` |
+| Cubase | `Cubase` | `cubase` |
+| Audacity | `audacity` | `audacity` |
 
-### Supported Audio Workflows
+### Supported Workflows
 
 - Music Production.
 - Beatmaking.
@@ -348,7 +418,7 @@ Example:
 MyTrack.flp - FL Studio
 ```
 
-Discord activity:
+Possible activity:
 
 ```text
 Developing in FL Studio
@@ -357,23 +427,29 @@ Working on: MyTrack
 
 ---
 
-# Project Detection System
+# Project Detection Architecture
 
-TORTTRACK uses three detection methods.
+TORTTRACK separates application recognition from project identification.
 
-## 1. Direct API Detection
+It currently uses three project detection approaches.
+
+## 1. Direct COM/API Detection
 
 Used specifically for Visual Studio.
 
-The application communicates with Visual Studio through COM/OLE and `EnvDTE`.
+TORTTRACK communicates with the active Visual Studio instance through COM/OLE and EnvDTE.
 
-It attempts to retrieve the actual project and solution names rather than relying entirely on the window title.
+It attempts to retrieve the active project name and falls back to the solution filename.
+
+This approach provides more direct project information than ordinary window title parsing.
 
 ## 2. Window Title Parsing
 
-Used by most supported applications.
+Used for the other supported applications.
 
-TORTTRACK reads the active window title and extracts available project or file information.
+TORTTRACK retrieves the active window title using Windows API functions and processes the available text.
+
+The current implementation uses predefined application suffixes and prefixes.
 
 Examples:
 
@@ -381,15 +457,17 @@ Examples:
 |:---|:---|
 | `Program.cs - Visual Studio Code` | `Program` |
 | `MyGame - Unity` | `MyGame` |
-| `Character.blend - Blender` | `Character.blend` |
+| `Character.blend - Blender` | `Character` |
 | `MainMenu.psd - Photoshop` | `MainMenu` |
 | `Trailer.aep - After Effects` | `Trailer` |
 
-The extraction result depends on the title format used by each application.
+Extraction is dependent on the actual window title and the parsing rules implemented for each application.
 
-## 3. Process-Based Fallback
+Not every application has a dedicated title format.
 
-If the application does not expose a project or file name through its window title, TORTTRACK can fall back to the application name.
+## 3. Application Name Fallback
+
+When no usable workspace or project information is available, TORTTRACK falls back to the detected application name.
 
 Example:
 
@@ -398,54 +476,225 @@ Developing in Blender
 Working on: Blender
 ```
 
-This allows the application to remain recognizable even when no project information is available.
+This ensures that supported applications can still be represented even when project information is unavailable.
 
 ---
 
-# What TORTTRACK Supports
+# Discord Rich Presence
 
-The following table describes the capabilities of the current detection architecture.
+Discord Rich Presence is the primary output of TORTTRACK.
+
+The application automatically updates your Discord profile based on the detected foreground application.
+
+## Displayed Information
+
+| Discord Field | TORTTRACK Value |
+|:---|:---|
+| Details | `Developing in {ApplicationName}` |
+| State | `Working on: {ProjectName}` |
+| Start Timestamp | Application session start |
+| Large Image | Application-specific image key |
+| Large Image Text | Application name and TORTTRACK |
+| Buttons | Configured external links |
+
+### Example Activity
+
+```text
+Developing in Visual Studio
+
+Working on: DevStats
+
+[Visual Studio Icon]
+
+[MY ACHIEVEMENTS]
+```
+
+The displayed information changes automatically when another supported application becomes active.
+
+When no supported application is detected, the previous Rich Presence is cleared.
+
+## Session Timer
+
+TORTTRACK initializes its session timestamp when the Discord Rich Presence client starts.
+
+The timestamp is reused when the active application changes.
+
+Therefore, the displayed elapsed time represents the current TORTTRACK Discord session, not the time spent working in an individual application or project.
+
+---
+
+# Discord Developer Portal (DDP)
+
+TORTTRACK uses a Discord Application configured through the **Discord Developer Portal (DDP)**.
+
+The Discord Application ID connects TORTTRACK to your chosen Discord Application.
+
+This allows you to customize the identity and appearance of your Rich Presence independently of the core application source code.
+
+## DDP-Managed Configuration
+
+| Element | Configuration Source |
+|:---|:---|
+| Discord Application Name | DDP |
+| Discord Application Avatar | DDP |
+| Application Description | DDP |
+| Application ID | DDP |
+| Rich Presence Art Assets | DDP |
+| Additional Application Settings | DDP |
+
+## TORTTRACK-Managed Configuration
+
+| Element | Configuration Source |
+|:---|:---|
+| Detected Application Name | TORTTRACK |
+| Detected Project Name | TORTTRACK |
+| Activity Details | TORTTRACK |
+| Activity State | TORTTRACK |
+| Session Timestamp | TORTTRACK |
+| Large Image Key Selection | TORTTRACK |
+| Rich Presence Buttons | TORTTRACK |
+
+### Application Name and Avatar
+
+The Discord Application name and main avatar are configured in the Discord Developer Portal.
+
+They are not hardcoded into TORTTRACK's activity generation logic.
+
+### Rich Presence Art Assets
+
+TORTTRACK selects application images through the `LargeImageKey` property.
+
+For example:
+
+```csharp
+Assets = new Assets
+{
+    LargeImageKey = imageKey,
+    LargeImageText = $"{applicationName} | TORTTRACK"
+}
+```
+
+The image key is defined in the application registry.
+
+To display an image, its corresponding asset must exist in the Discord Application's Rich Presence Art Assets.
+
+Example asset names:
+
+```text
+visualstudio
+vscode
+roblox
+unity
+blender
+photoshop
+premiere
+flstudio
+```
+
+Asset names must match the configured keys.
+
+Recommended image dimensions:
+
+- 512 × 512 PNG.
+- 1024 × 1024 PNG.
+
+### Application ID Configuration
+
+Open:
+
+```text
+DevStats/Program.cs
+```
+
+Find:
+
+```csharp
+private const string ApplicationId = "YOUR DDP APPLICATION ID";
+```
+
+Replace the placeholder with your Discord Application ID.
+
+The Application ID determines which Discord Application TORTTRACK uses.
+
+**Default Application Name:** `TORTTRACK`
+
+If you use the original configured Discord Application, you do not need to create another one.
+
+---
+
+# Custom Discord Buttons
+
+TORTTRACK supports custom Rich Presence buttons.
+
+The current implementation includes a GitHub profile button.
+
+Example:
+
+```csharp
+Buttons = new DiscordRPC.Button[]
+{
+    new DiscordRPC.Button
+    {
+        Label = "MY ACHIEVEMENTS",
+        Url = "https://github.com/tortsous"
+    }
+}
+```
+
+You can customize:
+
+- Button label.
+- Destination URL.
+- Button configuration.
+
+Discord controls how Rich Presence buttons are displayed to other users.
+
+---
+
+# Supported Detection Capabilities
 
 | Capability | Support |
 |:---|:---:|
-| Active application detection | Yes |
-| Windows process recognition | Yes |
-| Foreground window monitoring | Yes |
+| Active foreground window detection | Yes |
+| Windows process identification | Yes |
+| Predefined application recognition | Yes |
 | Window title retrieval | Yes |
 | Project name extraction | Yes, when available |
 | File name extraction | Yes, when available |
 | Visual Studio COM integration | Yes |
+| Solution name fallback | Yes |
 | Application categorization | Yes |
 | Discord Rich Presence | Yes |
-| Custom Discord application icons | Yes |
-| Session timer | Yes |
-| Application-specific asset keys | Yes |
+| Custom Discord Application identity | Yes |
+| Application-specific image keys | Yes |
+| Session timestamp | Yes |
+| Custom Discord buttons | Yes |
 | Standalone executable publishing | Yes |
 | Built-in executable updater | Yes |
 | Automatic programming language detection | No |
 | Source code analysis | No |
 | Git branch detection | No |
 | Git commit tracking | No |
-| Line-of-code statistics | No |
+| Lines-of-code statistics | No |
 | Open editor tab tracking | No |
 | Dependency analysis | No |
 | Automatic task recognition | No |
-| Simultaneous tracking of all open applications | No |
+| Simultaneous foreground-independent tracking | No |
 
 ---
 
 # Unsupported Applications
 
-TORTTRACK currently uses a predefined application recognition system.
+TORTTRACK currently uses a predefined application registry.
 
-Applications not included in its supported process list are not guaranteed to be recognized as individual applications.
+Software that is not included in the registry is not guaranteed to be recognized as an individual application.
 
-The following programs are not included in the current list of 42 predefined applications.
+The following applications are not currently included.
 
-## Development & IDEs
+## Development & Programming
 
 | Application | Status |
-|:---|:---:|
+|:---|:---|
 | Xcode | Not included |
 | Qt Creator | Not included |
 | Arduino IDE | Not included |
@@ -458,7 +707,7 @@ The following programs are not included in the current list of 42 predefined app
 ## Game Development
 
 | Application | Status |
-|:---|:---:|
+|:---|:---|
 | RPG Maker | Not included |
 | Construct 3 | Not included |
 | CryEngine | Not included |
@@ -471,7 +720,7 @@ The following programs are not included in the current list of 42 predefined app
 ## 3D Design & Modeling
 
 | Application | Status |
-|:---|:---:|
+|:---|:---|
 | SketchUp | Not included |
 | Houdini | Not included |
 | Marmoset Toolbag | Not included |
@@ -485,7 +734,7 @@ The following programs are not included in the current list of 42 predefined app
 ## Graphic & UI Design
 
 | Application | Status |
-|:---|:---:|
+|:---|:---|
 | Krita | Not included |
 | GIMP | Not included |
 | Affinity Photo | Not included |
@@ -495,10 +744,10 @@ The following programs are not included in the current list of 42 predefined app
 | Inkscape | Not included |
 | Canva | Not included |
 
-## Video Editing & VFX
+## Video Editing & Visual Effects
 
 | Application | Status |
-|:---|:---:|
+|:---|:---|
 | CapCut | Not included |
 | VEGAS Pro | Not included |
 | Final Cut Pro | Not included |
@@ -510,7 +759,7 @@ The following programs are not included in the current list of 42 predefined app
 ## Audio Production
 
 | Application | Status |
-|:---|:---:|
+|:---|:---|
 | Studio One | Not included |
 | Pro Tools | Not included |
 | Logic Pro | Not included |
@@ -519,89 +768,89 @@ The following programs are not included in the current list of 42 predefined app
 | Sound Forge | Not included |
 | Adobe Audition | Not included |
 
-**Note:** Not included does not necessarily mean technically incompatible. Additional applications can potentially be integrated by adding their process recognition, detection rules, and Discord asset mappings.
+**Note:** Not included does not necessarily mean technically incompatible.
+
+Additional applications can potentially be integrated by adding their Windows process names, detection rules, application categories, and Discord asset mappings.
 
 ---
 
-# Important Limitations
+# Limitations
 
-TORTTRACK is an application activity tracker, not a source code analyzer or a complete development analytics platform.
+TORTTRACK is an application activity tracker with Discord Rich Presence integration.
 
-### Windows Only
+It is not a source code analyzer or a complete development analytics platform.
 
-The current implementation relies on Windows APIs, including `user32.dll`.
+## Windows Only
+
+The current implementation relies on Windows-specific functionality, including:
+
+- `user32.dll`
+- Windows foreground window APIs.
+- Windows process identification.
+- COM/OLE integration.
 
 Linux and macOS are not supported by the current implementation.
 
-### Foreground Application Only
+## Foreground Application Only
 
-TORTTRACK tracks the application currently occupying the foreground.
+TORTTRACK monitors the application currently occupying the foreground.
 
-It does not automatically report every application running in the background.
+It does not automatically track every application running in the background.
 
-### Project Detection Depends on Application Behavior
+## Project Detection Depends on Window Titles
 
-Most applications are detected through their window titles.
+Most supported applications provide project information through their window titles.
 
-If an application does not include project information in its title, TORTTRACK may display only the application name.
+If an application does not expose useful project information, TORTTRACK may display only its application name.
 
-### No Source Code Inspection
+## Visual Studio COM Dependency
 
-TORTTRACK does not read, upload, or analyze your source code to determine what you are developing.
+Visual Studio project detection relies on the configured COM identifier:
 
-Project identification is based on application metadata and window information.
+```text
+VisualStudio.DTE.18.0
+```
 
-### Browser-Based Applications
+The integration may fail if the expected COM registration is unavailable or the active Visual Studio instance cannot be accessed.
 
-Browser-based development environments are not independently recognized through their web application names by the current predefined process list.
+## No Source Code Inspection
 
-For example, using an online IDE inside Chrome may result in Chrome being detected instead.
+TORTTRACK does not read, upload, or analyze source code.
 
----
+It cannot determine exactly what functionality you are implementing or which programming language you are currently using.
 
-# Discord Rich Presence
+## Browser-Based Applications
 
-TORTTRACK communicates with Discord and updates your activity automatically.
+Browser-based development environments are not independently recognized through the current predefined process registry.
 
-### Displayed Information
+For example, an online IDE opened inside Chrome may result in Chrome being detected instead, which is not a supported application entry.
 
-| Discord Field | Description |
-|:---|:---|
-| Details | Current application name |
-| State | Active project or file |
-| Start Timestamp | Session start time |
-| Large Image | Application-specific icon |
-| Buttons | Configured profile links |
+## Application Recognition Is Predefined
 
-### Application Icons
+Only applications present in `ApplicationRegistry` are recognized.
 
-Each supported application has its own `LargeImageKey`.
-
-To display the correct icons, upload the corresponding images to:
-
-**Discord Developer Portal → Your Application → Rich Presence → Art Assets**
-
-Recommended image sizes:
-
-- 512 × 512 PNG.
-- 1024 × 1024 PNG.
-
-Asset names must match the keys configured in the application.
+Additional applications require changes to the application registry and potentially the project detection rules.
 
 ---
 
-# Quick Start
+# Installation
 
-## For Regular Users
+## Regular Users
 
 No programming knowledge or development environment is required.
 
 1. Download the latest release archive from GitHub Releases.
-2. Extract the `.zip` archive.
+2. Extract the ZIP archive.
 3. Start the Discord Desktop Client.
 4. Run `TORTTRACK.Public.exe`.
 
-TORTTRACK will automatically begin monitoring your active application.
+TORTTRACK will automatically initialize Discord Rich Presence and begin monitoring supported applications.
+
+**Requirements:**
+
+- Windows 10 or Windows 11.
+- Windows x64 executable.
+- Discord Desktop Client.
 
 ---
 
@@ -609,73 +858,70 @@ TORTTRACK will automatically begin monitoring your active application.
 
 ## Requirements
 
-- Windows 10 / 11 (x64).
-- .NET 10.0 SDK.
+- Windows 10 / Windows 11.
+- .NET 10 SDK.
+- Visual Studio or another compatible C# development environment.
 - Discord Desktop Client.
-- Source repository files.
+- Source repository.
 
 ## Project Structure
 
 ```text
-DevStats-main/
+TORTTRACK-Public/
+│
 ├── Devstats.slnx
 ├── README.md
+│
 └── DevStats/
     ├── Program.cs
     └── TORTTRACK.Public.csproj
 ```
 
-## Configure Discord Application ID
+## Configure Application ID
 
 Open:
 
-`DevStats/Program.cs`
+```text
+DevStats/Program.cs
+```
 
-Find:
+Locate:
 
 ```csharp
 private const string ApplicationId = "YOUR DDP APPLICATION ID";
 ```
 
-Replace the value with your Discord Application ID.
+Replace the placeholder with your Discord Application ID.
 
-You can obtain it from the Discord Developer Portal.
+## Build
 
-## Customize Discord Buttons
-
-You can also change the button displayed on your Discord profile.
-
-```csharp
-Buttons = new DiscordRPC.Button[]
-{
-    new DiscordRPC.Button
-    {
-        Label = "MY ACHIEVEMENTS",
-        Url = "https://github.com"
-    }
-}
-```
-
-## Publish a Standalone Executable
-
-Open PowerShell in the repository root and execute:
+Open a terminal in the repository root:
 
 ```powershell
-dotnet publish ".\DevStats\TORTTRACK.Public.csproj" -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:AssemblyName=TORTTRACK.Public -o ".\TORTTRACK.Public updated"
+dotnet restore
+dotnet build -c Release
 ```
 
-The resulting executable will be located in:
+## Publish Standalone Executable
+
+To publish a self-contained Windows x64 executable:
+
+```powershell
+dotnet publish ".\DevStats\TORTTRACK.Public.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:AssemblyName=TORTTRACK.Public -o ".\TORTTRACK.Public"
+```
+
+The output directory:
 
 ```text
-TORTTRACK.Public updated/
+TORTTRACK.Public/
 └── TORTTRACK.Public.exe
 ```
 
-The executable includes the .NET runtime and does not require a separate runtime installation on the target Windows x64 machine.
+The executable includes the .NET runtime and does not require a separate .NET Runtime installation on the target Windows x64 machine.
 
 ---
 
-# Controls & Built-in Updater
+# Controls
 
 | Key / Argument | Action |
 |:---|:---|
@@ -683,16 +929,71 @@ The executable includes the .NET runtime and does not require a separate runtime
 | `U` | Starts the built-in TerminalUpdater. |
 | `update` | Starts the updater through a command-line argument. |
 
-### Updater Directory Structure
+## Exit
 
-When using the `U` key, the updater expects a newer executable inside the `new` directory next to the running executable.
+Press `ESC` in the console window.
+
+TORTTRACK clears the current Discord Rich Presence and closes the Discord RPC connection.
+
+## Update
+
+Press `U` to start the built-in updater.
+
+Alternatively:
+
+```powershell
+TORTTRACK.Public.exe update
+```
+
+You can also specify a custom update source:
+
+```powershell
+TORTTRACK.Public.exe update "C:\Updates"
+```
+
+The updater accepts either:
+
+- A directory containing executable files.
+- A direct path to an executable file.
+
+When a directory is provided, it selects the executable with the latest modification date.
+
+---
+
+# Built-in TerminalUpdater
+
+TORTTRACK includes a built-in executable replacement mechanism.
+
+The updater searches for a replacement executable and prepares a temporary copy before replacing the currently running application.
+
+Because Windows does not allow a running executable to replace itself directly, the updater uses a temporary batch file.
+
+### Default Directory Structure
 
 ```text
 TORTTRACK-Public/
+│
 ├── TORTTRACK.Public.exe
+│
 └── new/
     └── TORTTRACK.Public.exe
 ```
+
+### Update Process
+
+1. The updater searches the configured directory.
+2. It locates a replacement `.exe`.
+3. The replacement executable is copied to a temporary location.
+4. A temporary batch file is created.
+5. TORTTRACK exits.
+6. The batch file waits briefly for the original process to release its executable.
+7. The new executable replaces the original.
+8. The updated application starts automatically.
+9. The temporary batch file deletes itself.
+
+**Important:** The current updater does not download updates from GitHub automatically and does not verify executable signatures or version numbers.
+
+A replacement executable must already be available locally.
 
 ---
 
@@ -700,53 +1001,46 @@ TORTTRACK-Public/
 
 | Category | Applications |
 |:---|---:|
-| Development & IDEs | 21 |
+| Software Development & Programming | 21 |
 | Game Development | 5 |
 | 3D Design & Modeling | 5 |
 | Graphic & UI Design | 3 |
-| Video Editing & VFX | 3 |
-| Audio Production | 5 |
+| Video Editing & Visual Effects | 3 |
+| Audio Production & Music | 5 |
 | **Total** | **42** |
 
 ---
 
 # License
 
-This project is open-source software licensed under the **MIT License**.
+TORTTRACK-Public is open-source software licensed under the **MIT License**.
 
-See the `LICENSE` file for more information.
+You are free to use, modify, distribute, and incorporate the project according to the terms of the MIT License.
 
-## Discord Developer Portal (DDP) Customization
+See the `LICENSE` file for the complete license text.
 
-TORTTRACK uses your Discord Application configuration from the **Discord Developer Portal (DDP)**.
+---
 
-By creating your own Discord Application and entering its Application ID in the corresponding field in `Program.cs`, you can customize its identity and appearance on Discord.
+# Credits
 
-The following elements are managed through the DDP:
+**Created by tortsous.**
 
-- **Application Name:** The name displayed for your Discord Application.
-- **Application Avatar:** The main icon of your Discord Application.
-- **Rich Presence Art Assets:** Custom images used to represent detected applications.
-- **Application Description:** Information associated with your Discord Application.
-- **Other Application Settings:** Additional configuration options provided by the Discord Developer Portal.
+TORTTRACK-Public is developed as an independent project focused on application activity recognition and Discord Rich Presence integration.
 
-**Default Application Name:** `TORTTRACK`
-
-If you decide to keep the default name, no changes are necessary.
-
-**Important:** TORTTRACK uses the Discord Application associated with your configured Application ID. Its identity, appearance, and available Rich Presence assets are managed through the Discord Developer Portal.
-
-This allows you to personalize your Discord activity without changing the core TORTTRACK source code.
 ---
 
 <div align="center">
 
 # TORTTRACK-Public
 
+### DevStats
+
 **Your workflow. Your projects. Your Discord presence.**
 
 *Your track is in safe hands.*
 
-Created by **tortsous**.
+Made with C# and Discord Rich Presence.
+
+**Created by tortsous.**
 
 </div>
