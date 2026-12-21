@@ -718,15 +718,20 @@ See the `LICENSE` file for more information.
 
 ## Custom Discord Application Appearance
 
-When creating your own Discord Application and entering its Application ID in the corresponding field in `Program.cs`, you can customize the appearance of the Discord Rich Presence.
+By creating your own Discord Application in the Discord Developer Portal and entering its Application ID in the corresponding field in `Program.cs`, you can fully customize the appearance of TORTTRACK's Discord Rich Presence.
 
 You can change:
-- **Application Name:** Change the name of your Discord Application in the Discord Developer Portal.
-- **Application Icon:** Upload a custom icon for your application in the Developer Portal.
 
-**Note:** The default application name is `TORTTRACK`. If you decide to keep it, no changes to the name are necessary.
+- **Application Name:** Set any name you want for your Discord Application.
+- **Application Icon:** Upload a custom application avatar through the Developer Portal.
 
-TORTTRACK will use the name and icon associated with your configured Discord Application ID. This allows you to personalize how your activity appears on your Discord profile.
+**Default Application Name:** `TORTTRACK`
+
+If you decide to keep the default name, no changes are necessary.
+
+**Important:** Both the application name and its main avatar are retrieved directly from the Discord Application associated with your configured Application ID. TORTTRACK uses these details automatically.
+
+This allows you to personalize how TORTTRACK appears on your Discord profile.
 ---
 
 <div align="center">
