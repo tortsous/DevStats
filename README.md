@@ -1,63 +1,121 @@
-# DevStats — TORTTRACK-Public
+<div align="center">
 
-**TORTTRACK-Public** is a lightweight, standalone C# console utility for Windows that automatically detects your active development, game design, 3D modeling, graphics, video, or audio software and broadcasts your real-time workflow to **Discord Rich Presence**.
+# TORTTRACK-Public
 
-> *Your track is in safe hands.*
+### DevStats
+
+**Real-time development activity tracking for Discord Rich Presence.**
+
+*Your track is in safe hands.*
+
+<br>
+
+![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white)
+![Language](https://img.shields.io/badge/Language-C%23-68217A?style=for-the-badge&logo=csharp&logoColor=white)
+![Framework](https://img.shields.io/badge/.NET-10.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
+![Discord](https://img.shields.io/badge/Discord-Rich%20Presence-5865F2?style=for-the-badge&logo=discord&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
+
+</div>
+
+---
+
+## Overview
+
+**TORTTRACK-Public** is a lightweight, standalone C# console utility for Windows that automatically detects your active development, game development, 3D modeling, graphic design, video editing, and audio production software.
+
+It broadcasts your current workflow directly to your **Discord profile through Rich Presence**, displaying the application you're using, your active project or file, and your session duration.
+
+Whether you're writing code, building a game, creating 3D models, editing videos, or producing music, TORTTRACK keeps your Discord status synchronized with your activity.
 
 ---
 
 ## Features
 
-- **Real-Time Window & Process Tracking:** Monitors the active foreground window every second via Windows API (`user32.dll`).
-- **Deep Visual Studio Integration:** Connects directly to Visual Studio (`VisualStudio.DTE.18.0` via COM/OLE) to fetch the exact active **Solution** or **Project** name, rather than just relying on the window title.
-- **Smart Workspace & File Detection:** Parses window titles, strips application prefixes/suffixes, and extracts clean project or file names for 40+ creative and development tools.
-- **Zero-Friction Built-in Updater:** Includes an integrated self-updater (`TerminalUpdater`) triggered via a single keypress (`U`) or CLI argument (`update`).
-- **Fully Self-Contained:** Compiles into a single portable `.exe` with no external `.NET` runtime installation required on the target machine.
+- **Real-Time Application Tracking**  
+  Monitors your active foreground window every second using the Windows API (`user32.dll`).
+
+- **Deep Visual Studio Integration**  
+  Connects directly to Visual Studio through COM/OLE (`VisualStudio.DTE.18.0`) to retrieve the exact active solution or project name.
+
+- **Smart Project & File Detection**  
+  Analyzes window titles, removes application prefixes and suffixes, and extracts clean project or file names across 40+ supported applications.
+
+- **Automatic Application Recognition**  
+  Identifies the active application through its process name and automatically assigns the appropriate category and Discord image asset.
+
+- **Built-in Terminal Updater**  
+  Update your executable with a single keypress (`U`) or launch the updater using the `update` command-line argument.
+
+- **Standalone Executable**  
+  Compiles into a single portable `.exe` file with no external .NET Runtime installation required on the target machine.
 
 ---
 
-## How Project & Statistics Detection Works
+## How It Works
 
-TORTTRACK displays the following telemetry both in the console UI and in your Discord profile:
+TORTTRACK collects information about your active application and sends it to Discord Rich Presence.
 
-| Field | Discord Rich Presence Mapping | How It Is Detected |
-| :--- | :--- | :--- |
-| **Application** | `Developing in {App Name}` | Matched by active foreground process name (e.g., `devenv`, `Code`, `blender`). |
-| **Project / File** | `Working on: {Project Name}` | Extracted via COM API (for Visual Studio) or parsed from the active window title. |
-| **Elapsed Time** | `00:00:00 elapsed` | Session timer initialized when TORTTRACK connects to Discord. |
-| **App Icon** | `LargeImageKey` | Mapped to the corresponding `imageKey` uploaded in your Discord Developer Portal. |
-| **Category** | Console UI (`[TYPE]`) | Categorized into *Development*, *Game Development*, *3D Design*, *Design*, *Video Editing*, or *Audio Production*. |
+| Information | Discord Rich Presence | Detection Method |
+|:---|:---|:---|
+| Application | `Developing in {App Name}` | Active foreground process |
+| Project / File | `Working on: {Project Name}` | COM API or window title parsing |
+| Session Duration | `00:00:00 elapsed` | Timer initialized on Discord connection |
+| Application Icon | `LargeImageKey` | Discord Art Asset (`imageKey`) |
+| Application Category | `[TYPE]` | Automatic application categorization |
 
-### Project Detection Behavior by App Type
+### Project Detection Methods
 
-Depending on how each program formats its window title or exposes its API, project detection works in one of three ways:
+TORTTRACK uses three different methods depending on the application.
 
-1. **Direct API Detection (Exact Project/Solution Name):**
-   - **Visual Studio (`devenv`)**: Uses `EnvDTE` (`VisualStudio.DTE.18.0`) to retrieve the exact active project name inside your solution (`ActiveSolutionProjects`), falling back to the `.sln` filename if no specific project is selected.
-2. **Title-Parsed Project / File Detection (Shows Active File or Workspace):**
-   - **IDEs & Editors** (*VS Code, Rider, IntelliJ, PyCharm, WebStorm, Cursor, Windsurf, Zed, Sublime Text, Notepad++, etc.*): Extracts the active file or workspace name from the window title (e.g., `Program.cs - Visual Studio Code` → `Program`).
-   - **Game Engines** (*Unity, Unreal Engine, Godot, Roblox Studio*): Extracts the open project or scene name from the title prefix/suffix.
-   - **3D, Graphics, Video & Audio** (*Blender, Photoshop, Illustrator, Figma, Premiere Pro, After Effects, DaVinci Resolve, FL Studio, REAPER, Audacity*): Extracts the active document, composition, or track name from the window title.
-3. **Fallback / Process-Only Detection (Shows Application Name):**
-   - Apps that do not expose the active file in their main window title (or when on a start screen/empty workspace) fall back to displaying the application's name (e.g., `Working on: Ableton Live` or `Working on: GameMaker`).
+**1. Direct API Detection**
+
+Visual Studio (`devenv`) uses the `EnvDTE` COM API to retrieve the exact active project name through `ActiveSolutionProjects`.
+
+If no specific project is selected, TORTTRACK falls back to the solution (`.sln`) filename.
+
+**2. Window Title Parsing**
+
+For most applications, TORTTRACK analyzes the active window title to extract the project, workspace, document, or file name.
+
+Examples:
+
+- `Program.cs - Visual Studio Code` → `Program`
+- `MyGame - Unity` → `MyGame`
+- `MyProject.blend - Blender` → `MyProject.blend`
+
+**3. Process-Based Fallback**
+
+If an application does not expose an active project or document in its window title, TORTTRACK displays the application name instead.
+
+For example:
+
+`Working on: Ableton Live`
 
 ---
 
-## Supported Applications (42 Total)
+## Supported Applications
 
-To display icons properly in Discord, upload square images (`512x512` or `1024x1024` PNG) to **Rich Presence → Art Assets** in your Discord Developer Portal using the exact **Asset Key** listed below.
+**42 supported applications across 6 categories.**
 
-### 1. Development & IDEs (21)
+To display application icons correctly in Discord, upload square PNG images (512×512 or 1024×1024) to:
 
-| Application | Process Name | Discord Asset Key (`imageKey`) | Project/File Detection |
-| :--- | :--- | :--- | :--- |
-| Visual Studio | `devenv` | `visualstudio` | Exact Project / Solution (via DTE API) |
-| Visual Studio Code | `Code` | `vscode` | Window Title (File / Workspace) |
-| VS Code Insiders | `Code - Insiders` | `vscode` | Window Title (File / Workspace) |
-| JetBrains Rider | `rider64` | `rider` | Window Title (Project / File) |
-| IntelliJ IDEA | `idea64` | `intellij` | Window Title (Project / File) |
-| PyCharm | `pycharm64` | `pycharm` | Window Title (Project / File) |
-| WebStorm | `webstorm64` | `webstorm` | Window Title (Project / File) |
+**Discord Developer Portal → Your Application → Rich Presence → Art Assets**
+
+Use the exact asset keys listed below.
+
+<details>
+<summary><b>1. Development & IDEs (21)</b></summary>
+
+| Application | Process Name | Asset Key | Detection |
+|:---|:---|:---|:---|
+| Visual Studio | `devenv` | `visualstudio` | Direct API |
+| Visual Studio Code | `Code` | `vscode` | Window Title |
+| VS Code Insiders | `Code - Insiders` | `vscode` | Window Title |
+| JetBrains Rider | `rider64` | `rider` | Window Title |
+| IntelliJ IDEA | `idea64` | `intellij` | Window Title |
+| PyCharm | `pycharm64` | `pycharm` | Window Title |
+| WebStorm | `webstorm64` | `webstorm` | Window Title |
 | PhpStorm | `phpstorm64` | `phpstorm` | Window Title |
 | CLion | `clion64` | `clion` | Window Title |
 | GoLand | `goland64` | `goland` | Window Title |
@@ -69,134 +127,234 @@ To display icons properly in Discord, upload square images (`512x512` or `1024x1
 | Zed | `zed` | `zed` | Window Title |
 | Sublime Text | `sublime_text` | `sublime` | Window Title |
 | Notepad++ | `notepad++` | `notepad` | Window Title |
-| Cursor | `Cursor` | `cursor` | Window Title (File / Workspace) |
-| Windsurf | `Windsurf` | `windsurf` | Window Title (File / Workspace) |
+| Cursor | `Cursor` | `cursor` | Window Title |
+| Windsurf | `Windsurf` | `windsurf` | Window Title |
 | VSCodium | `VSCodium` | `vscodium` | Window Title |
 
-### 2. Game Development (5)
+</details>
 
-| Application | Process Name | Discord Asset Key (`imageKey`) | Project/File Detection |
-| :--- | :--- | :--- | :--- |
-| Roblox Studio | `RobloxStudioBeta` | `roblox` | Window Title (Place Name) |
-| Unity | `Unity` | `unity` | Window Title (Project / Scene) |
-| Unreal Engine | `UnrealEditor` | `unreal` | Window Title (Project Name) |
-| Godot | `Godot` | `godot` | Window Title (Project / Scene) |
-| GameMaker | `GameMaker` | `gamemaker` | Window Title / App Name |
+<details>
+<summary><b>2. Game Development (5)</b></summary>
 
-### 3. 3D Design & Modeling (5)
+| Application | Process Name | Asset Key | Detection |
+|:---|:---|:---|:---|
+| Roblox Studio | `RobloxStudioBeta` | `roblox` | Window Title |
+| Unity | `Unity` | `unity` | Window Title |
+| Unreal Engine | `UnrealEditor` | `unreal` | Window Title |
+| Godot | `Godot` | `godot` | Window Title |
+| GameMaker | `GameMaker` | `gamemaker` | Window Title / Process |
 
-| Application | Process Name | Discord Asset Key (`imageKey`) | Project/File Detection |
-| :--- | :--- | :--- | :--- |
-| Blender | `blender` | `blender` | Window Title (`.blend` file) |
+</details>
+
+<details>
+<summary><b>3. 3D Design & Modeling (5)</b></summary>
+
+| Application | Process Name | Asset Key | Detection |
+|:---|:---|:---|:---|
+| Blender | `blender` | `blender` | Window Title |
 | Autodesk Maya | `maya` | `maya` | Window Title |
 | 3ds Max | `3dsmax` | `3dsmax` | Window Title |
 | Cinema 4D | `Cinema 4D` | `cinema4d` | Window Title |
 | ZBrush | `ZBrush` | `zbrush` | Window Title |
 
-### 4. Graphic & UI Design (3)
+</details>
 
-| Application | Process Name | Discord Asset Key (`imageKey`) | Project/File Detection |
-| :--- | :--- | :--- | :--- |
-| Photoshop | `Photoshop` | `photoshop` | Window Title (Document Name) |
-| Illustrator | `Illustrator` | `illustrator` | Window Title (Document Name) |
-| Figma | `Figma` | `figma` | Window Title (Design File) |
+<details>
+<summary><b>4. Graphic & UI Design (3)</b></summary>
 
-### 5. Video Editing & VFX (3)
+| Application | Process Name | Asset Key | Detection |
+|:---|:---|:---|:---|
+| Photoshop | `Photoshop` | `photoshop` | Window Title |
+| Illustrator | `Illustrator` | `illustrator` | Window Title |
+| Figma | `Figma` | `figma` | Window Title |
 
-| Application | Process Name | Discord Asset Key (`imageKey`) | Project/File Detection |
-| :--- | :--- | :--- | :--- |
-| Premiere Pro | `Adobe Premiere Pro` | `premiere` | Window Title (Project Name) |
-| After Effects | `AfterFX` | `aftereffects` | Window Title (`.aep` Project) |
-| DaVinci Resolve | `Resolve` | `davinci` | Window Title (Project Name) |
+</details>
 
-### 6. Audio Production (5)
+<details>
+<summary><b>5. Video Editing & VFX (3)</b></summary>
 
-| Application | Process Name | Discord Asset Key (`imageKey`) | Project/File Detection |
-| :--- | :--- | :--- | :--- |
-| FL Studio | `FL64` | `flstudio` | Window Title (`.flp` Project) |
-| Ableton Live | `Ableton Live` | `ableton` | Window Title / App Name |
-| REAPER | `reaper` | `reaper` | Window Title (Project Name) |
+| Application | Process Name | Asset Key | Detection |
+|:---|:---|:---|:---|
+| Premiere Pro | `Adobe Premiere Pro` | `premiere` | Window Title |
+| After Effects | `AfterFX` | `aftereffects` | Window Title |
+| DaVinci Resolve | `Resolve` | `davinci` | Window Title |
+
+</details>
+
+<details>
+<summary><b>6. Audio Production (5)</b></summary>
+
+| Application | Process Name | Asset Key | Detection |
+|:---|:---|:---|:---|
+| FL Studio | `FL64` | `flstudio` | Window Title |
+| Ableton Live | `Ableton Live` | `ableton` | Window Title / Process |
+| REAPER | `reaper` | `reaper` | Window Title |
 | Cubase | `Cubase` | `cubase` | Window Title |
-| Audacity | `audacity` | `audacity` | Window Title (Project Name) |
+| Audacity | `audacity` | `audacity` | Window Title |
+
+</details>
 
 ---
 
-## Quick Start (For Regular Users)
+## Quick Start
 
-If you just want to run the ready-to-use `.exe` without editing any code:
+### For Regular Users
 
-1. Download the pre-built release archive (`.zip`) from the **Releases** page and extract it anywhere on your PC.
-2. Make sure the **Discord Desktop** client is open and running.
-3. Double-click **`TORTTRACK.Public.exe`** to start tracking automatically.
+You don't need Visual Studio or any programming knowledge to use TORTTRACK.
+
+1. Download the latest release archive (`.zip`) from the **Releases** page.
+2. Extract the archive anywhere on your computer.
+3. Make sure the Discord Desktop Client is running.
+4. Launch `TORTTRACK.Public.exe`.
+
+That's it. TORTTRACK will automatically detect your active applications and synchronize your Discord Rich Presence.
 
 ---
 
-## How to Edit Source Code & Build Your Own `.exe`
+## Building From Source
 
-If you want to customize `Program.cs` (use your own Discord Application ID, change button links, or add new apps) and compile an updated `.exe`:
+Want to customize your Discord Application ID, change profile buttons, add supported applications, or modify the program itself?
 
-### Prerequisites
-- Windows 10 / 11 (x64)
-- [.NET 10.0 SDK](https://microsoft.com "Download .NET 10.0 SDK") installed on your PC
-- Discord Desktop Client running
+Follow the instructions below.
 
-### Step-by-Step Guide
+### Requirements
 
-1. **Extract Source Files:**
-   - Download the repository and extract **`original master codes.zip`** directly into the root folder (`DevStats-main`) so the `DevStats` folder is placed alongside `Devstats.slnx`:
-     ```text
-     DevStats-main/
-     ├── Devstats.slnx
-     ├── README.md
-     └── DevStats/
-         ├── Program.cs
-         └── TORTTRACK.Public.csproj
-     ```
+- Windows 10 / 11 (x64).
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+- Discord Desktop Client.
 
-2. **Create a Discord Application (Optional if using your own ID):**
-   - Go to the [Discord Developer Portal](https://discord.com "Discord Developer Portal") and click **New Application**.
-   - Copy your **Application ID** from the *General Information* tab.
-   - *(Optional)* Go to **Rich Presence → Art Assets** and upload icons matching the `imageKey` names from the tables above.
+### 1. Extract the Source Files
 
-3. **Edit `Program.cs`:**
-   - Open `DevStats\Program.cs` in any editor (Visual Studio, VS Code, Notepad++, or Notepad).
-   - Paste your Application ID (or make any other code edits) and save the file (`Ctrl + S`):
-     ```csharp
-     private const string ApplicationId = "YOUR DDP APPLICATION ID";
-     ```
-   - *(Optional)* Customize the profile button label and URL inside `Program.cs`:
+Download the repository and extract `original master codes.zip` directly into the `DevStats-main` root directory.
 
-     Buttons = new DiscordRPC.Button[]
-     {
-         new DiscordRPC.Button
-         {
-             Label = "MY ACHIEVEMENTS",
-             Url = "https://github.com"
-         }
-     }
-     ```
+Your folder structure should look like this:
 
-4. **Open PowerShell in the Root Folder (`DevStats-main`):**
-   - Open the `DevStats-main` folder in File Explorer (where the `DevStats` subfolder is visible).
-   - Click the address bar at the top, type **`powershell`**, and press **`Enter`**.
+```text
+DevStats-main/
+├── Devstats.slnx
+├── README.md
+└── DevStats/
+    ├── Program.cs
+    └── TORTTRACK.Public.csproj
+```
 
-5. **Compile Your Updated `.exe`:**
-   - Run the following command to build a standalone single-file executable inside a new **`TORTTRACK.Public updated`** folder:
+### 2. Create a Discord Application
 
-Будьте обачні, використовуючи код.
+If you want to use your own Discord Application ID:
+
+1. Open the [Discord Developer Portal](https://discord.com/developers/applications).
+2. Click **New Application**.
+3. Copy your **Application ID** from the General Information section.
+4. Optionally, navigate to **Rich Presence → Art Assets** and upload your application icons.
+
+Make sure your uploaded asset names match the `imageKey` values used in `Program.cs`.
+
+### 3. Edit Program.cs
+
+Open:
+
+`DevStats/Program.cs`
+
+You can use Visual Studio, VS Code, Notepad++, or any other text editor.
+
+Find the following line and replace the value with your Discord Application ID:
+
+```csharp
+private const string ApplicationId = "YOUR DDP APPLICATION ID";
+```
+
+You can also customize the Discord profile button:
+
+```csharp
+Buttons = new DiscordRPC.Button[]
+{
+    new DiscordRPC.Button
+    {
+        Label = "MY ACHIEVEMENTS",
+        Url = "https://github.com"
+    }
+}
+```
+
+Save your changes using `Ctrl + S`.
+
+### 4. Open PowerShell
+
+1. Open the `DevStats-main` folder in Windows File Explorer.
+2. Click the address bar.
+3. Type `powershell`.
+4. Press `Enter`.
+
+PowerShell will open directly in your project directory.
+
+### 5. Build the Executable
+
+Run the following command:
+
+```powershell
 dotnet publish ".\DevStats\TORTTRACK.Public.csproj" -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:AssemblyName=TORTTRACK.Public -o ".\TORTTRACK.Public updated"
 ```
-6. Run Your Updated Build:
-	• Open the newly created .\TORTTRACK.Public updated folder and launch TORTTRACK.Public.exe.
-	• Whenever you edit DevStats\Program.cs again in the future, simply save the file and re-run the same PowerShell command from DevStats-main to refresh your build.
 
-Controls & Built-in Updater
+After the build completes, a new directory will be created:
 
-While TORTTRACK.Public.exe is running in the console:
-• Press ESC — Gracefully clears your Discord Rich Presence and exits the program.
-• Press U — Triggers the built-in TerminalUpdater (if a newer binary is placed inside a \new subfolder next to the running .exe).
+```text
+TORTTRACK.Public updated/
+└── TORTTRACK.Public.exe
+```
 
-License
+Your updated standalone executable is now ready.
 
-This project is open-source and licensed under the MIT License — see the LICENSE file for details.
-Original author: tortsous.
+### 6. Run Your Updated Build
+
+Open the `TORTTRACK.Public updated` folder and launch:
+
+`TORTTRACK.Public.exe`
+
+Whenever you modify `DevStats/Program.cs`, simply save your changes and execute the same PowerShell command again.
+
+Your executable will be rebuilt with the latest source code.
+
+---
+
+## Controls & Built-in Updater
+
+TORTTRACK includes a built-in terminal updater.
+
+| Key / Command | Action |
+|:---|:---|
+| `ESC` | Gracefully clears Discord Rich Presence and exits the application. |
+| `U` | Launches the built-in `TerminalUpdater`. |
+| `update` | Starts the updater through a command-line argument. |
+
+### Updating Through TerminalUpdater
+
+When using the `U` key, the updater checks for a newer executable inside a `new` subdirectory located next to the currently running executable.
+
+Expected directory structure:
+
+```text
+TORTTRACK-Public/
+├── TORTTRACK.Public.exe
+└── new/
+    └── TORTTRACK.Public.exe
+```
+
+---
+
+## License
+
+This project is open-source software licensed under the **MIT License**.
+
+See the `LICENSE` file for more information.
+
+---
+
+<div align="center">
+
+**TORTTRACK-Public**
+
+*Your track is in safe hands.*
+
+Developed by **tortsous**.
+
+</div>
