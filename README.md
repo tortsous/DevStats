@@ -1009,6 +1009,91 @@ A replacement executable must already be available locally.
 | Audio Production & Music | 5 |
 | **Total** | **42** |
 
+## How to Use the Updater
+
+The built-in updater allows you to manually replace your current TORTTRACK executable with a newer version without having to reinstall the application manually.
+
+### Step 1. Prepare the Update
+
+Open the directory containing your current `TORTTRACK.Public.exe`.
+
+Create a folder named `new` next to the executable.
+
+Your directory should look like this:
+
+```text
+TORTTRACK-Public/
+│
+├── TORTTRACK.Public.exe
+│
+└── new/
+    └── TORTTRACK.Public.exe
+```
+
+### Step 2. Place the New Executable
+
+Download or build the newer version of TORTTRACK.
+
+Copy the new `TORTTRACK.Public.exe` into the `new` folder.
+
+Make sure the replacement executable has the correct filename.
+
+**Important:** Do not replace the original executable manually while TORTTRACK is running.
+
+### Step 3. Start the Update
+
+There are two ways to start the updater:
+
+**Method 1: Keyboard Shortcut**
+
+1. Open the running TORTTRACK console.
+2. Press `U`.
+3. The updater will begin the replacement process.
+
+**Method 2: Command Line**
+
+Open a terminal in the application directory and execute:
+
+```powershell
+TORTTRACK.Public.exe update
+```
+
+### Step 4. Automatic Replacement
+
+Once started, the updater:
+
+1. Locates the replacement executable.
+2. Prepares a temporary copy.
+3. Closes the currently running TORTTRACK process.
+4. Waits for Windows to release the original executable.
+5. Replaces the original executable with the new version.
+6. Automatically launches the updated application.
+
+### Using a Custom Update Location
+
+You can also specify a different directory containing the replacement executable:
+
+```powershell
+TORTTRACK.Public.exe update "C:\Updates"
+```
+
+Alternatively, provide the direct path to an executable:
+
+```powershell
+TORTTRACK.Public.exe update "C:\Updates\TORTTRACK.Public.exe"
+```
+
+When a directory is provided, the updater selects the executable with the latest modification date.
+
+### Important Notes
+
+- The `new` folder must be created manually if it does not already exist.
+- The replacement executable must already be available locally.
+- The updater does not automatically download releases from GitHub.
+- The updater does not compare application versions or verify executable signatures.
+- Make sure the replacement executable comes from a trusted source.
+- Keep a backup of your current executable if you want to be able to restore it manually.
+
 ---
 
 # License
