@@ -716,22 +716,27 @@ This project is open-source software licensed under the **MIT License**.
 
 See the `LICENSE` file for more information.
 
-## Custom Discord Application Appearance
+## Discord Developer Portal (DDP) Customization
 
-By creating your own Discord Application in the **Discord Developer Portal (DDP)** and entering its Application ID in the corresponding field in `Program.cs`, you can customize the appearance of TORTTRACK on Discord.
+TORTTRACK uses your Discord Application configuration from the **Discord Developer Portal (DDP)**.
 
-You can change:
+By creating your own Discord Application and entering its Application ID in the corresponding field in `Program.cs`, you can customize its identity and appearance on Discord.
 
-- **Application Name:** Set any name you want for your Discord Application.
-- **Application Avatar:** Upload a custom application icon through the DDP.
+The following elements are managed through the DDP:
+
+- **Application Name:** The name displayed for your Discord Application.
+- **Application Avatar:** The main icon of your Discord Application.
+- **Rich Presence Art Assets:** Custom images used to represent detected applications.
+- **Application Description:** Information associated with your Discord Application.
+- **Other Application Settings:** Additional configuration options provided by the Discord Developer Portal.
 
 **Default Application Name:** `TORTTRACK`
 
 If you decide to keep the default name, no changes are necessary.
 
-**Important:** Both the application name and its main avatar are retrieved directly from the Discord Developer Portal, based on the Application ID configured in TORTTRACK.
+**Important:** TORTTRACK uses the Discord Application associated with your configured Application ID. Its identity, appearance, and available Rich Presence assets are managed through the Discord Developer Portal.
 
-This allows you to personalize how your application appears on your Discord profile.
+This allows you to personalize your Discord activity without changing the core TORTTRACK source code.
 ---
 
 <div align="center">
