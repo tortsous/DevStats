@@ -179,7 +179,7 @@ While `TORTTRACK.exe` is running in the console:
 ### Setup & First Compilation
 
 1. **Extract Source Files:**
-   - Download the repository and extract `DevStats files.zip` into a `Devstats` subfolder in the repository root so the structure looks like this:
+   - Download the repository and extract `original master codes.zip` into a `Devstats` subfolder in the repository root so the structure looks like this:
      ```text
      Devstats/
      ├── Devstats.slnx
