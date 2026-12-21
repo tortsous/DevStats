@@ -121,33 +121,46 @@ To display icons properly in Discord, upload square images (`512x512` or `1024x1
 
 ---
 
-## How to Build & Run
+## Quick Start (For Regular Users)
+
+If you just want to run the ready-to-use `.exe` without editing any code:
+
+1. Download the pre-built release archive (`.zip`) from the **Releases** page and extract it anywhere on your PC.
+2. Make sure the **Discord Desktop** client is open and running.
+3. Double-click **`TORTTRACK.Public.exe`** to start tracking automatically.
+
+---
+
+## How to Edit Source Code & Build Your Own `.exe`
+
+If you want to customize `Program.cs` (use your own Discord Application ID, change button links, or add new apps) and compile an updated `.exe`:
 
 ### Prerequisites
 - Windows 10 / 11 (x64)
-- [.NET 10.0 SDK](https://microsoft.com) (specifically `10.0.405` or compatible feature band)
-- Discord Desktop Client running on your PC
+- [.NET 10.0 SDK](https://microsoft.com "Download .NET 10.0 SDK") installed on your PC
+- Discord Desktop Client running
 
-### Setup & First Compilation
+### Step-by-Step Guide
 
 1. **Extract Source Files:**
-   - Download the repository and extract **`original master codes.zip`** into a `Devstats` subfolder in the repository root so the structure looks like this:
+   - Download the repository and extract **`original master codes.zip`** directly into the root folder (`DevStats-main`) so the `DevStats` folder is placed alongside `Devstats.slnx`:
      ```text
-     Devstats/
+     DevStats-main/
      ├── Devstats.slnx
-     ├── global.json
-     └── Devstats/
+     ├── README.md
+     └── DevStats/
          ├── Program.cs
-         └── TORTTRACK-Public.csproj
+         └── TORTTRACK.Public.csproj
      ```
 
-2. **Create a Discord Application:**
-   - Go to the [Discord Developer Portal](https://discord.com) and click **New Application**.
+2. **Create a Discord Application (Optional if using your own ID):**
+   - Go to the [Discord Developer Portal](https://discord.com "Discord Developer Portal") and click **New Application**.
    - Copy your **Application ID** from the *General Information* tab.
    - *(Optional)* Go to **Rich Presence → Art Assets** and upload icons matching the `imageKey` names from the tables above.
 
-3. **Configure `Program.cs`:**
-   - Open `Devstats/Program.cs` and paste your Application ID:
+3. **Edit `Program.cs`:**
+   - Open `DevStats\Program.cs` in any editor (Visual Studio, VS Code, Notepad++, or Notepad).
+   - Paste your Application ID (or make any other code edits) and save the file (`Ctrl + S`):
      ```csharp
      private const string ApplicationId = "YOUR DDP APPLICATION ID";
      ```
@@ -163,24 +176,10 @@ To display icons properly in Discord, upload square images (`512x512` or `1024x1
      }
      ```
 
-4. **Build a Standalone Single-File `.exe`:**
-   Run the following PowerShell command from the repository root (`Devstats`):
-   ```powershell
-   '{"sdk":{"version":"10.0.405"}}' | Set-Content -Path ".\global.json" -Encoding UTF8; dotnet publish ".\Devstats\TORTTRACK-Public.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o ".\TORTTRACK-Public"
-   ```
+4. **Open PowerShell in the Root Folder (`DevStats-main`):**
+   - Open the `DevStats-main` folder in File Explorer (where the `DevStats` subfolder is visible).
+   - Click the address bar at the top, type **`powershell`**, and press **`Enter`**.
 
-5. **Launch:**
-   Run `TORTTRACK-Public.exe` (or `TORTTRACK.exe`) from the `.\TORTTRACK-Public` folder (or create a desktop shortcut).
-
----
-
-## Controls & Updating Directly from Source
-
-While the program is running in the console:
-- Press **`ESC`** — Gracefully clears your Discord Rich Presence and exits the program.
-- Press **`U`** — Triggers the built-in `TerminalUpdater`.
-
-### Method 1: Hot-Update While Running (Zero-Downtime)
-Windows prevents a running `.exe` from overwriting itself directly. TORTTRACK solves this automatically using a self-deleting batch script:
-
-1. Edit `Devstats/Program.cs` (e.g., update `AppVersion`, add new apps to `ApplicationRegistry`, or change your button URL).
+5. **Compile Your Updated `.exe`:**
+   - Run the following command to build a standalone single-file executable inside a new **`TORTTRACK.Public updated`** folder:
+     ```powershell
