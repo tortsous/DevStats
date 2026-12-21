@@ -1,4 +1,4 @@
-# DevStats - TORTTRACK
+# DevStats - fully functional
 # TORTTRACK-Public
 
 Discord Rich Presence tracker for IDEs, game engines, 3D, design, video, and audio software.
