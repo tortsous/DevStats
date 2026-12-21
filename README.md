@@ -183,3 +183,20 @@ If you want to customize `Program.cs` (use your own Discord Application ID, chan
 5. **Compile Your Updated `.exe`:**
    - Run the following command to build a standalone single-file executable inside a new **`TORTTRACK.Public updated`** folder:
      ```powershell
+Будьте обачні, використовуючи код.
+dotnet publish ".\DevStats\TORTTRACK.Public.csproj" -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:AssemblyName=TORTTRACK.Public -o ".\TORTTRACK.Public updated"
+```
+6. Run Your Updated Build:
+	• Open the newly created .\TORTTRACK.Public updated folder and launch TORTTRACK.Public.exe.
+	• Whenever you edit DevStats\Program.cs again in the future, simply save the file and re-run the same PowerShell command from DevStats-main to refresh your build.
+
+Controls & Built-in Updater
+
+While TORTTRACK.Public.exe is running in the console:
+• Press ESC — Gracefully clears your Discord Rich Presence and exits the program.
+• Press U — Triggers the built-in TerminalUpdater (if a newer binary is placed inside a \new subfolder next to the running .exe).
+
+License
+
+This project is open-source and licensed under the MIT License — see the LICENSE file for details.
+Original author: tortsous.
