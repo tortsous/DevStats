@@ -165,7 +165,7 @@ If you want to customize `Program.cs` (use your own Discord Application ID, chan
      private const string ApplicationId = "YOUR DDP APPLICATION ID";
      ```
    - *(Optional)* Customize the profile button label and URL inside `Program.cs`:
-     ```csharp
+
      Buttons = new DiscordRPC.Button[]
      {
          new DiscordRPC.Button
@@ -182,7 +182,7 @@ If you want to customize `Program.cs` (use your own Discord Application ID, chan
 
 5. **Compile Your Updated `.exe`:**
    - Run the following command to build a standalone single-file executable inside a new **`TORTTRACK.Public updated`** folder:
-     ```powershell
+
 Будьте обачні, використовуючи код.
 dotnet publish ".\DevStats\TORTTRACK.Public.csproj" -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:AssemblyName=TORTTRACK.Public -o ".\TORTTRACK.Public updated"
 ```
